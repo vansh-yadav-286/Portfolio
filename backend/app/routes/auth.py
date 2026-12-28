@@ -62,7 +62,11 @@ def _validated_redirect_base(redirect: str | None) -> str:
         return fallback
     parsed = urlparse(redirect)
     origin = f"{parsed.scheme}://{parsed.netloc}"
-    return origin if origin in allowed else fallback
+    if origin not in allowed:
+        return fallback
+    if parsed.path.rstrip("/") == "/Portfolio/admin":
+        return f"{origin}/Portfolio/admin"
+    return origin
 
 
 def _start_oauth(provider: str, redirect: str | None) -> RedirectResponse:
