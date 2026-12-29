@@ -31,7 +31,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Sora:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
 
-<link rel="stylesheet" href="css/style.css?v=20261229-dashboard" />
+<link rel="stylesheet" href="css/style.css?v=20261229-dashboard2" />
 
 <!-- Structured data -->
 <script type="application/ld+json">
@@ -191,6 +191,12 @@
 <a class="dashboard-metric" href="#hackathons"><span class="dashboard-metric__icon" aria-hidden="true">⬡</span><span><strong id="metric-hackathons">—</strong><span>Workshops &amp; Hackathons</span></span></a>
 <a class="dashboard-metric" href="#experience"><span class="dashboard-metric__icon" aria-hidden="true">▣</span><span><strong id="metric-experience">—</strong><span>Experience</span></span></a>
 </div>
+
+<section class="dashboard-preview" aria-label="Portfolio highlights">
+  <article class="dashboard-panel"><header><h2>⌘ &nbsp; Projects</h2><a href="#projects">View all →</a></header><div class="dashboard-panel__items dashboard-panel__items--grid" id="preview-projects"><p>Loading projects…</p></div></article>
+  <article class="dashboard-panel"><header><h2>✧ &nbsp; Certificates</h2><a href="#certifications">View all →</a></header><div class="dashboard-panel__items" id="preview-certificates"><p>Loading certificates…</p></div></article>
+  <article class="dashboard-panel"><header><h2>▣ &nbsp; Experience</h2><a href="#experience">View all →</a></header><div class="dashboard-panel__items" id="preview-experiences"><p>Loading experience…</p></div></article>
+</section>
 
   <!-- About -->
 
@@ -622,6 +628,27 @@ window.addEventListener('DOMContentLoaded', () => {
   if (typeof portfolioRecords !== 'function') return;
   [['projects','projects'],['certificates','certificates'],['hackathons','hackathons'],['experiences','experience']].forEach(async ([section,id]) => {
     try { const rows = await portfolioRecords(section); const el = document.getElementById('metric-' + id); if (el && Array.isArray(rows)) el.textContent = String(section === 'hackathons' ? rows.filter(row => row.is_visible !== false).length : rows.length); } catch (_) { /* leave unavailable totals as a dash */ }
+  });
+});
+</script>
+<script>
+window.addEventListener('DOMContentLoaded', () => {
+  if (typeof portfolioRecords !== 'function') return;
+  [['projects',4,'#projects'],['certificates',3,'#certifications'],['experiences',2,'#experience']].forEach(async ([name,limit,target]) => {
+    const panel = document.getElementById('preview-' + name);
+    try {
+      const rows = await portfolioRecords(name);
+      if (!Array.isArray(rows)) throw new Error('Invalid data');
+      panel.replaceChildren();
+      rows.slice(0,limit).forEach((item) => {
+        const a = document.createElement('a'); a.href = target; a.className = 'dashboard-preview__item';
+        const icon = document.createElement('span'); icon.className = 'dashboard-preview__icon'; icon.setAttribute('aria-hidden','true'); icon.textContent = name === 'projects' ? '◇' : name === 'certificates' ? '✧' : '▣';
+        const label = document.createElement('span'); label.textContent = name === 'experiences' ? (item.organization || item.title) : item.title;
+        const arrow = document.createElement('span'); arrow.className = 'dashboard-preview__arrow'; arrow.setAttribute('aria-hidden','true'); arrow.textContent = '↗';
+        a.append(icon,label,arrow); panel.append(a);
+      });
+      if (!rows.length) panel.textContent = 'No entries yet.';
+    } catch (_) { panel.textContent = 'Highlights unavailable. Open the full section to try again.'; }
   });
 });
 </script>
