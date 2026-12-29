@@ -845,3 +845,18 @@ footer { border-top: 1px solid var(--border); padding-block: 3rem; margin-top: 4
   .auth__social { flex-direction: column; }
   .auth__social-btn { height: 52px; font-size: .95rem; }
 }
+
+/* Keep author display rules from exposing inactive controls. */
+.cert-card[hidden], #cert-toggle[hidden], #back-to-top[hidden], .project-empty[hidden] { display: none !important; }
+@media (max-width: 560px) {
+  .nav__inner { padding-inline: 12px; gap: 8px; }
+  .nav__actions { gap: 4px; }
+  .nav__kbd { display: none; }
+  .nav__brand { min-width: 0; gap: 6px; font-size: .9rem; }
+  .nav__brand-logo { width: 32px; height: 32px; }
+  .nav__actions .nav__icon-btn { width: 40px; min-width: 40px; height: 40px; padding: 0; }
+  .timeline__item { overflow-wrap: anywhere; }
+}
+@media (max-width: 365px) {
+  .nav__brand span { display: none; }
+}
