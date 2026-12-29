@@ -65,3 +65,57 @@ def test_there_is_no_admin_inbox_for_messages(client, admin_csrf):
     assert client.get("/api/contact").status_code == 405
     assert client.patch("/api/contact/1", json={"status": "read"}).status_code == 404
     assert client.delete("/api/contact/1").status_code == 404
+
+
+import pytest
+
+
+@pytest.fixture(autouse=True)
+def isolated_data_dir(monkeypatch):
+    # Contact routes use neither the retired JSON store nor Supabase.
+    for key in ("ACCESS_TOKEN", "PHONE_NUMBER_ID", "TEMPLATE_NAME", "TEMPLATE_LANGUAGE", "TEMPLATE_FIELDS"):
+        monkeypatch.delenv("WHATSAPP_" + key, raising=False)
+
+
+def configure_whatsapp(monkeypatch):
+    monkeypatch.setenv("WHATSAPP_ACCESS_TOKEN", "mock-only")
+    monkeypatch.setenv("WHATSAPP_PHONE_NUMBER_ID", "123456")
+    monkeypatch.setenv("WHATSAPP_TEMPLATE_NAME", "portfolio_contact")
+    monkeypatch.setenv("WHATSAPP_TEMPLATE_LANGUAGE", "en_US")
+
+
+def test_whatsapp_disabled(client):
+    assert not client.get("/api/contact/whatsapp").json()["data"]["enabled"]
+    assert client.post("/api/contact/whatsapp", json=CONTACT_PAYLOAD).status_code == 503
+
+
+def test_whatsapp_notification(client, monkeypatch):
+    import httpx
+    configure_whatsapp(monkeypatch)
+    calls = []
+
+    def mock_post(url, **kwargs):
+        calls.append(kwargs["json"])
+        return httpx.Response(200, request=httpx.Request("POST", url),
+                              json={"messages": [{"id": "wamid.test", "message_status": "accepted"}]})
+
+    monkeypatch.setattr(httpx, "post", mock_post)
+    path = "/api/contact/whatsapp"
+    assert client.get(path).json()["data"] == {"enabled": True}
+    result = client.post(path, json={**CONTACT_PAYLOAD, "to": "99999"})
+    assert result.status_code == 202
+    assert calls[0]["to"] == "919456712198"
+    params = calls[0]["template"]["components"][0]["parameters"]
+    assert [p["text"] for p in params] == [CONTACT_PAYLOAD[k] for k in ("name","email","message")]
+    assert client.post(path, json=CONTACT_PAYLOAD).status_code == 429
+    assert len(calls) == 1
+
+
+def test_whatsapp_rejected(client, monkeypatch):
+    import httpx
+    configure_whatsapp(monkeypatch)
+    monkeypatch.setattr(httpx, "post", lambda *a, **kw: httpx.Response(
+        401, request=httpx.Request("POST", a[0]), json={"error": "private"}))
+    result = client.post("/api/contact/whatsapp", json=CONTACT_PAYLOAD)
+    assert result.status_code == 502
+    assert "private" not in result.text

@@ -935,9 +935,30 @@ function initContact() {
   const form = $('#contact-form');
   if (form) {
     const statusEl = $('#contact-status');
-    form.addEventListener('input', () => setStatus(statusEl, '', ''));
-    form.addEventListener('submit', (event) => {
+    const endpoint = API_BASE_URL + '/api/contact/whatsapp';
+    const submit = $('#contact-submit');
+    const caption = submit.querySelector('span');
+    const note = $('#whatsapp-note');
+    let direct = false;
+    let started = false;
+    fetch(endpoint, { cache: 'no-store' })
+      .then(res => res.ok ? res.json() : null)
+      .then(result => {
+        // Never change the destination after a visitor has started a draft.
+        if (started || result?.data?.enabled !== true) return;
+        direct = true;
+        caption.textContent = 'Send';
+        note.textContent = 'Your name, email and message will be sent directly to Vansh via WhatsApp.';
+      })
+      .catch(() => { /* Keep the explicitly labelled click-to-chat option. */ });
+    form.addEventListener('input', () => {
+      started = true;
+      setStatus(statusEl, '', '');
+    });
+    form.addEventListener('submit', async (event) => {
       event.preventDefault();
+      if (submit.disabled) return;
+      started = true;
       const fields = new FormData(form);
       const draft = {
         name: String(fields.get('name') || '').trim(),
@@ -947,6 +968,29 @@ function initContact() {
       const error = validateResponse(draft);
       if (error) {
         setStatus(statusEl, error, 'error');
+        return;
+      }
+      if (direct) {
+        submit.disabled = true;
+        caption.textContent = 'Sending…';
+        setStatus(statusEl, '', '');
+        try {
+          const res = await fetch(endpoint, {
+            method: 'POST', headers: {'Content-Type':'application/json'},
+            body: JSON.stringify(draft), signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS)
+          });
+          if (res.status === 429) return setStatus(statusEl, 'Too many attempts. Please use the email link or try later.', 'error');
+          if (res.status === 422) return setStatus(statusEl, 'Check your details and shorten your message.', 'error');
+          if (res.status !== 202 || (await res.json()).success !== true) throw new Error();
+          const current = new FormData(form);
+          if (Object.keys(draft).every(key => current.get(key).trim() === draft[key])) form.reset();
+          setStatus(statusEl, 'WhatsApp accepted your message for delivery.', 'success');
+        } catch {
+          setStatus(statusEl, 'Could not confirm submission. Your draft is still here. You can also email me.', 'error');
+        } finally {
+          submit.disabled = false;
+          caption.textContent = 'Send';
+        }
         return;
       }
       const link = document.createElement('a');
