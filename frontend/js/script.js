@@ -1146,8 +1146,10 @@ function initTheme() {
   function setTheme(mode) {
     html.setAttribute('data-theme', mode);
     toggle.setAttribute('aria-pressed', String(mode === 'light'));
-    moon.hidden = mode === 'light';
-    sun.hidden = mode !== 'light';
+    moon.toggleAttribute('hidden', mode !== 'light');
+    sun.toggleAttribute('hidden', mode === 'light');
+    toggle.title = mode === 'light' ? 'Switch to dark mode' : 'Switch to light mode';
+    document.querySelector('meta[name="theme-color"]').content = mode === 'light' ? '#eef6ff' : '#101b46';
     safeStorage.set('shorya-os-theme', mode);
   }
 

@@ -7,6 +7,16 @@
 <meta name="description" content="Portfolio of Vansh Yadav, a Generative AI engineer and B.Tech CSE student building AI products, agents and automation tools with Python, LLMs and cloud platforms." />
 <meta name="author" content="Vansh Yadav" />
 <meta name="theme-color" content="#101b46" />
+<script>
+  // Apply the saved theme before the first paint.
+  try {
+    const saved = localStorage.getItem('shorya-os-theme');
+    if (saved === 'light' || (saved !== 'dark' && matchMedia('(prefers-color-scheme: light)').matches)) {
+      document.documentElement.dataset.theme = 'light';
+      document.querySelector('meta[name="theme-color"]').content = '#eef6ff';
+    }
+  } catch {}
+</script>
 <link rel="canonical" href="https://vansh-yadav-286.github.io/" />
 
 <!-- Open Graph -->
@@ -31,7 +41,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Sora:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
 
-<link rel="stylesheet" href="css/style.css?v=aurora-5" />
+<link rel="stylesheet" href="css/style.css?v=daylight-6" />
 
 <!-- Structured data -->
 <script type="application/ld+json">
@@ -614,7 +624,7 @@
 </button>
 
 <script src="js/config.js"></script>
-<script src="js/script.js?v=aurora-5" defer></script>
+<script src="js/script.js?v=daylight-6" defer></script>
 <script>
 window.addEventListener('DOMContentLoaded', () => {
   if (typeof portfolioRecords !== 'function') return;
