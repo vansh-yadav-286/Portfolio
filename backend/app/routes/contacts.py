@@ -1,7 +1,7 @@
 from fastapi import APIRouter, Request
 
 from app.core.rate_limit import limiter
-from app.schemas.contact import ContactMessageCreate
+from app.schemas.contact import ContactMessageCreate, WhatsAppMessage
 from app.services import contact_service
 from app.utils.helpers import success_response
 
@@ -27,6 +27,6 @@ def whatsapp_status():
 @router.post("/whatsapp", status_code=202)
 @limiter.limit("3/hour")
 @limiter.limit("1/minute")
-def submit_whatsapp(request: Request, payload: ContactMessageCreate):
+def submit_whatsapp(request: Request, payload: WhatsAppMessage):
     contact_service.send_whatsapp(payload)
     return success_response(None, "Accepted by WhatsApp", status_code=202)

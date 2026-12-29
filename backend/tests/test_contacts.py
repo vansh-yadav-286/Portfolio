@@ -106,7 +106,7 @@ def test_whatsapp_notification(client, monkeypatch):
     assert result.status_code == 202
     assert calls[0]["to"] == "919456712198"
     params = calls[0]["template"]["components"][0]["parameters"]
-    assert [p["text"] for p in params] == [CONTACT_PAYLOAD[k] for k in ("name","email","message")]
+    assert params == [{"type": "text", "text": CONTACT_PAYLOAD["message"]}]
     assert client.post(path, json=CONTACT_PAYLOAD).status_code == 429
     assert len(calls) == 1
 
@@ -116,6 +116,13 @@ def test_whatsapp_rejected(client, monkeypatch):
     configure_whatsapp(monkeypatch)
     monkeypatch.setattr(httpx, "post", lambda *a, **kw: httpx.Response(
         401, request=httpx.Request("POST", a[0]), json={"error": "private"}))
-    result = client.post("/api/contact/whatsapp", json=CONTACT_PAYLOAD)
+    result = client.post("/api/contact/whatsapp", json={"message": "Hello"})
     assert result.status_code == 502
     assert "private" not in result.text
+
+
+
+def test_whatsapp_rejects_old_template_configuration(client, monkeypatch):
+    configure_whatsapp(monkeypatch)
+    monkeypatch.setenv("WHATSAPP_TEMPLATE_FIELDS", "name,email,message")
+    assert not client.get("/api/contact/whatsapp").json()["data"]["enabled"]

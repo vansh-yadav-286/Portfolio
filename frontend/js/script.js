@@ -912,12 +912,6 @@ async function initCertificates() {
 
 // ---- contact form: prepare a WhatsApp draft for the visitor ----
 
-function validateResponse(r) {
-  if (!r.name || !r.email || !r.message) return 'Please fill in your name, email and message.';
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(r.email)) return 'Please enter a valid email address.';
-  return '';
-}
-
 function setStatus(el, text, kind) {
   if (!el) return;
   el.textContent = text;
@@ -925,10 +919,8 @@ function setStatus(el, text, kind) {
   el.classList.toggle('is-success', kind === 'success');
 }
 
-function whatsappDraft({ name, email, message }) {
-  const text = ['Hi Vansh, I found you through your portfolio.', '',
-    'Name: ' + name, 'Email: ' + email, '', message].join('\n');
-  return 'https://wa.me/919456712198?text=' + encodeURIComponent(text);
+function whatsappDraft({ message }) {
+  return 'https://wa.me/919456712198?text=' + encodeURIComponent(message);
 }
 
 function initContact() {
@@ -948,7 +940,7 @@ function initContact() {
         if (started || result?.data?.enabled !== true) return;
         direct = true;
         caption.textContent = 'Send';
-        note.textContent = 'Your name, email and message will be sent directly to Vansh via WhatsApp.';
+        note.textContent = 'Your message will be sent directly to Vansh via WhatsApp.';
       })
       .catch(() => { /* Keep the explicitly labelled click-to-chat option. */ });
     form.addEventListener('input', () => {
@@ -959,15 +951,9 @@ function initContact() {
       event.preventDefault();
       if (submit.disabled) return;
       started = true;
-      const fields = new FormData(form);
-      const draft = {
-        name: String(fields.get('name') || '').trim(),
-        email: String(fields.get('email') || '').trim(),
-        message: String(fields.get('message') || '').trim()
-      };
-      const error = validateResponse(draft);
-      if (error) {
-        setStatus(statusEl, error, 'error');
+      const draft = { message: String(new FormData(form).get('message') || '').trim() };
+      if (!draft.message) {
+        setStatus(statusEl, 'Please enter a message.', 'error');
         return;
       }
       if (direct) {
@@ -980,10 +966,10 @@ function initContact() {
             body: JSON.stringify(draft), signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS)
           });
           if (res.status === 429) return setStatus(statusEl, 'Too many attempts. Please use the email link or try later.', 'error');
-          if (res.status === 422) return setStatus(statusEl, 'Check your details and shorten your message.', 'error');
+          if (res.status === 422) return setStatus(statusEl, 'Please shorten your message to 900 characters or fewer.', 'error');
           if (res.status !== 202 || (await res.json()).success !== true) throw new Error();
           const current = new FormData(form);
-          if (Object.keys(draft).every(key => current.get(key).trim() === draft[key])) form.reset();
+          if (current.get('message').trim() === draft.message) form.reset();
           setStatus(statusEl, 'WhatsApp accepted your message for delivery.', 'success');
         } catch {
           setStatus(statusEl, 'Could not confirm submission. Your draft is still here. You can also email me.', 'error');

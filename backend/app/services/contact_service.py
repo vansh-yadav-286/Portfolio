@@ -1,5 +1,5 @@
 from app.core.config import settings
-from app.schemas.contact import ContactMessageCreate
+from app.schemas.contact import ContactMessageCreate, WhatsAppMessage
 from app.services.email_service import EmailSendError, send_contact_email
 from app.utils.helpers import api_error
 
@@ -22,27 +22,25 @@ def whatsapp_config():
     token = os.getenv("WHATSAPP_ACCESS_TOKEN", "").strip()
     template = os.getenv("WHATSAPP_TEMPLATE_NAME", "").strip()
     language = os.getenv("WHATSAPP_TEMPLATE_LANGUAGE", "").strip()
-    fields = os.getenv("WHATSAPP_TEMPLATE_FIELDS", "name,email,message").split(",")
-    fields = [field.strip() for field in fields]
     version = os.getenv("WHATSAPP_GRAPH_VERSION", "v25.0").strip()
     if not (sender.isdigit() and token and re.fullmatch(r"[a-z0-9_]+", template)
             and re.fullmatch(r"[a-z]{2,3}(_[A-Z]{2})?", language)
             and re.fullmatch(r"v[0-9]+[.]0", version)
-            and sorted(fields) == ["email", "message", "name"]):
+            and os.getenv("WHATSAPP_TEMPLATE_FIELDS", "message").strip() == "message"):
         return None
-    return sender, token, template, language, fields, version
+    return sender, token, template, language, version
 
 
-def send_whatsapp(payload: ContactMessageCreate) -> None:
+def send_whatsapp(payload: WhatsAppMessage) -> None:
     import httpx
 
     config = whatsapp_config()
     if not config:
         raise api_error("WhatsApp notifications unavailable.", 503)
-    sender, token, template, language, fields, version = config
-    values = [" ".join(str(getattr(payload, key)).split()) for key in fields]
-    if not all(values) or sum(map(len, values)) > 900:
-        raise api_error("Check your details or shorten your message.", 422)
+    sender, token, template, language, version = config
+    text = " ".join(payload.message.split())
+    if not text:
+        raise api_error("Please enter a message.", 422)
     body = {
         "messaging_product": "whatsapp",
         "to": "919456712198",
@@ -52,7 +50,7 @@ def send_whatsapp(payload: ContactMessageCreate) -> None:
             "language": {"code": language},
             "components": [{
                 "type": "body",
-                "parameters": [{"type": "text", "text": value} for value in values],
+                "parameters": [{"type": "text", "text": text}],
             }],
         },
     }
