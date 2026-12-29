@@ -1452,9 +1452,23 @@ document.addEventListener('DOMContentLoaded', () => {
   // wrapping each init in try/catch so one broken module doesn't take
   // the whole page down with it - learned that one the hard way
   const modules = [
-    initCursor, initScrollChrome, initClock, initNav, initListMenu, initScrollReveal,
-    initOrbitPause, initTilt, initMagnetic, initParallax, initRipple,
-    initNeuralCanvas, initBootRain, initRoleTypewriter,
+    initScrollChrome, initClock, initNav, initListMenu, initScrollReveal,
+    initOrbitPause, initTilt, initMagnetic, initRipple,
+    function trackDashboard() {
+      const widget = document.getElementById('ai-widget');
+      const links = $$('.dashboard-nav a');
+      const sections = links.map(a => document.querySelector(a.hash));
+      function refresh() {
+        const current = sections.filter(el => el && el.getBoundingClientRect().top <= innerHeight * .4).pop();
+        links.forEach(a => {
+          if (current && a.hash === '#' + current.id) a.setAttribute('aria-current','location');
+          else a.removeAttribute('aria-current');
+        });
+        if (widget) widget.style.visibility = scrollY < 80 ? 'hidden' : '';
+      }
+      refresh();
+      window.addEventListener('scroll', refresh, {passive:true});
+    },
     initExperiences, initHackathons,
     initGithubStats, initCertificates, initProjects, initContact, initCommandPalette, initAIWidget,
     initTheme, initMusicToggle, initDevMode
