@@ -46,7 +46,7 @@
 
   <main class="admin-main">
     <p class="admin-error" style="background:rgba(255,180,0,0.12);border-color:rgba(255,180,0,0.4);color:#c98a00;padding:10px 14px;border-radius:8px;margin-bottom:16px;">
-      Save changes in GitHub before a restart or redeploy. Render only keeps dashboard edits temporarily. Open each changed section and copy its saved records.
+      Before the Supabase connection is active, back up every changed section in GitHub before restarting Render. Once connected, successful saves go directly to Supabase. The JSON export is an optional backup.
     </p>
     <div id="snapshot-tools" hidden style="margin:0 0 1.5rem">
       <button type="button" class="admin-btn admin-btn--ghost" id="snapshot-copy">Copy section JSON</button>
@@ -127,6 +127,6 @@
 <div id="admin-toast-container" class="admin-toast-container"></div>
 
 <script src="../js/config.js"></script>
-<script src="admin.js?v=20261229" defer></script>
+<script src="admin.js?v=20261229b" defer></script>
 </body>
 </html>
