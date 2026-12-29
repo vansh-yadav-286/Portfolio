@@ -71,7 +71,7 @@ import pytest
 
 
 @pytest.fixture(autouse=True)
-def isolated_data_dir(monkeypatch):
+def isolate_whatsapp(monkeypatch):
     # Contact routes use neither the retired JSON store nor Supabase.
     for key in ("ACCESS_TOKEN", "PHONE_NUMBER_ID", "TEMPLATE_NAME", "TEMPLATE_LANGUAGE", "TEMPLATE_FIELDS"):
         monkeypatch.delenv("WHATSAPP_" + key, raising=False)

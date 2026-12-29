@@ -6,7 +6,9 @@ os.environ.setdefault("FRONTEND_URL", "http://localhost:5500")
 os.environ.setdefault("BACKEND_URL", "http://localhost:8000")
 
 import json
-import shutil
+from datetime import datetime, timezone
+
+import httpx
 
 import pytest
 from fastapi.testclient import TestClient
@@ -21,12 +23,35 @@ SEED_FILES = ["projects", "certificates", "experiences", "hackathons"]
 
 @pytest.fixture(autouse=True)
 def isolated_data_dir(tmp_path, monkeypatch):
-    # Each test gets its own throwaway copy of app/data/*.json, so tests never
-    # touch (or depend on) the real content files and don't leak state between
-    # each other - the closest equivalent to the old per-test SQLite database.
+    # Exercise the real store against a local PostgREST test double.
     for name in SEED_FILES:
-        shutil.copy(store.DATA_DIR / f"{name}.json", tmp_path / f"{name}.json")
-    monkeypatch.setattr(store, "DATA_DIR", tmp_path)
+        write_items(tmp_path, name, [])
+    monkeypatch.setattr(store, "KEY", "test-only")
+
+    def database_request(method, url, **kwargs):
+        name = url.rsplit("/", 1)[-1]
+        assert name in SEED_FILES and url == f"{store.API}/{name}"
+        rows = json.loads((tmp_path / f"{name}.json").read_text())
+        match_id = kwargs["params"].get("id")
+        matches = [row for row in rows if not match_id or match_id == f"eq.{row['id']}"]
+        now = datetime.now(timezone.utc).isoformat()
+        if method == "POST":
+            item = dict(kwargs["json"], id=max((row["id"] for row in rows), default=0) + 1,
+                        created_at=now, updated_at=now)
+            rows.append(item)
+            matches = [item]
+        elif method == "PATCH":
+            for row in matches:
+                row.update(kwargs["json"], updated_at=now)
+        elif method == "DELETE":
+            rows = [row for row in rows if row not in matches]
+        else:
+            assert method == "GET"
+        if method != "GET":
+            write_items(tmp_path, name, rows)
+        return httpx.Response(200, request=httpx.Request(method, url), json=matches)
+
+    monkeypatch.setattr(store.httpx, "request", database_request)
     yield tmp_path
 
 
