@@ -860,3 +860,13 @@ footer { border-top: 1px solid var(--border); padding-block: 3rem; margin-top: 4
 @media (max-width: 365px) {
   .nav__brand span { display: none; }
 }
+
+/* On phones keep every skill readable within the viewport. */
+@media (max-width: 640px) {
+  .orbit-system { width: 100%; aspect-ratio: auto; display: grid; gap: 1rem; }
+  .orbit-path { display: none; }
+  .orbit-core { position: static; transform: none; margin: 0 auto; animation: none; }
+  .orbit-ring { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; }
+  .orbit-ring, .orbit-item, .orbit-item .chip { position: static; transform: none; animation: none; }
+  main { overflow-x: clip; }
+}
