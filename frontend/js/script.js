@@ -1480,3 +1480,48 @@ document.addEventListener('DOMContentLoaded', () => {
 
   runBootSequence().then(() => { document.body.style.overflow = ''; });
 });
+
+// A single decorative SVG for the entire page. Only the group transforms animate.
+function initAurora() {
+  const field = document.querySelector('.aurora');
+  if (!field) return;
+  const ribbons = field.querySelector('.aurora__ribbons');
+  const stars = field.querySelector('.aurora__stars');
+  function draw(group, tag, attrs) {
+    const node = document.createElementNS('http://www.w3.org/2000/svg', tag);
+    for (const [key,value] of Object.entries(attrs)) node.setAttribute(key,value);
+    group.append(node);
+    return node;
+  }
+  for (let i=0; i<32; i++) {
+    const t = i/31;
+    const d = 'M-100 ' + (390+290*t) +
+      ' C180 ' + (720-380*t) + ' 265 ' + (870+115*t) + ' 605 ' + (793-85*t) +
+      ' S1100 ' + (440+490*t) + ' 1540 ' + (720-460*t);
+    draw(ribbons,'path',{d,opacity:i === 12 ? .92 : .16+Math.sin(t*Math.PI)*.23,'stroke-width':i===12?2:.85});
+    if (i===6 || i===19) draw(ribbons,'path',{d,pathLength:1000,class:'aurora__pulse','stroke-width':3,'stroke-linecap':'round'});
+  }
+  for (let i=1;i<=110;i++) {
+    const x = (i*223.19 + Math.sin(i)*137 + 1440)%1440;
+    const y = (i*51.91 + Math.cos(i)*195 + 900)%900;
+    draw(stars,'circle',{cx:x,cy:y,r:i%9===0?1.9:.85,opacity:.2+(i%6)*.095});
+  }
+  const toggle = document.getElementById('motion-switch');
+  const preference = matchMedia('(prefers-reduced-motion: reduce)');
+  let paused = false;
+  try { paused = localStorage.getItem('vy-pause') === '1'; } catch {}
+  function syncMotion() {
+    document.documentElement.classList.toggle('pause-aurora', paused);
+    toggle.hidden = preference.matches;
+    toggle.textContent = paused ? 'Resume animation' : 'Pause animation';
+    toggle.setAttribute('aria-pressed', String(paused));
+  }
+  toggle.addEventListener('click', () => {
+    paused = !paused;
+    try { localStorage.setItem('vy-pause', paused ? '1' : '0'); } catch {}
+    syncMotion();
+  });
+  preference.addEventListener('change',syncMotion);
+  syncMotion();
+}
+document.addEventListener('DOMContentLoaded',initAurora);

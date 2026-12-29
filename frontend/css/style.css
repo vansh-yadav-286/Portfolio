@@ -1009,3 +1009,92 @@ main > section.dashboard-preview:not(#hero) { display:grid; grid-template-column
 @media(prefers-reduced-motion:reduce) {
   .dashboard-preview__item,.dashboard-cta,.dashboard-metric { transition:none; }
 }
+
+/* Continuous light field behind all portfolio sections */
+body { isolation:isolate; }
+.aurora {
+  position:fixed; inset:0; overflow:hidden; pointer-events:none; z-index:-1;
+  background:linear-gradient(125deg,#08224a,#10183c 43%,#251557 85%,#341852);
+}
+.aurora__sky,.aurora svg { position:absolute; inset:-6%; width:112%; height:112%; }
+.aurora__sky {
+  background:
+    radial-gradient(ellipse 42% 59% at 4% 39%,#00d7ff68,transparent),
+    radial-gradient(ellipse 55% 51% at 95% 49%,#c032ff60,transparent),
+    radial-gradient(ellipse 48% 27% at 47% 94%,#285eff8a,transparent),
+    radial-gradient(ellipse 35% 36% at 50% 8%,#4145be70,transparent);
+}
+.aurora__sky::after {
+  content:''; position:absolute; inset:0; opacity:.35;
+  background-image:linear-gradient(#85afff33 1px,transparent 1px),linear-gradient(90deg,#85afff33 1px,transparent 1px);
+  background-size:68px 68px; mask-image:linear-gradient(125deg,black,transparent 54%,black);
+}
+.aurora__pulse { stroke-dasharray:8 992; }
+.aurora__pulse:nth-of-type(odd) { animation-delay:-6s; }
+:root[data-theme="light"] .aurora { opacity:.2; background:#e2ebff; }
+:root[data-theme="light"] { --ion:#006883; --ion-dim:#1e87c626; }
+#desktop { background:none; }
+#hero { background:linear-gradient(115deg,#101d43b8,#030a1d 55%); }
+#hero::before { mix-blend-mode:screen; }
+#hero::after { mask-image:linear-gradient(90deg,transparent,#000 25%,#000 92%,transparent),linear-gradient(transparent,black 26%); mask-composite:intersect; }
+#hero::before,#hero::after { bottom:0; }
+#navbar .nav__brand-logo { mix-blend-mode:screen; }
+#desktop>.nav__actions { background:none; flex-wrap:wrap; }
+#motion-switch { color:var(--text-hi); background:var(--glass-bg); border:1px solid var(--glass-border); font-size:.77rem; padding:.65rem 1rem; border-radius:24px; }
+#motion-switch:hover { border-color:var(--ion); }
+.dashboard-panel { background:linear-gradient(120deg,#101f43ed,#101335e6) padding-box,linear-gradient(130deg,#6ab9ee,#605dcc,#c784ff) border-box; }
+.dashboard-panel,.dashboard-metric { box-shadow:0 14px 30px -18px #020528d9,inset 0 0 24px #977cff21; }
+.dashboard-metric { box-shadow:inset 0 0 1.8vw color-mix(in srgb,var(--glow) 34%,transparent),0 7px 28px -15px var(--glow); }
+:root[data-theme="dark"] { --glass-bg:#101c40dc; --glass-bg-strong:#0d1838f2; --glass-border:#85b6fb4f; --text-lo:#d0dcfc; --text-faint:#afc2e3; }
+:root[data-theme="dark"] :is(.project-card,.cert-card,.hackathon-card,.gh-panel) { background:linear-gradient(135deg,#112850eb,#181942ed); }
+main .eyebrow { display:flex; align-items:center; gap:.9rem; }
+main .eyebrow::after { content:''; width:5rem; height:1px; background:linear-gradient(90deg,var(--ion),transparent); }
+#contact .contact__grid { align-items:center; }
+#contact .contact__grid>* { min-width:0; }
+.contact__headline { margin:1.1rem 0; font:700 clamp(2.4rem,4.1vw,4.1rem)/1.08 var(--font-body); letter-spacing:-.055em; }
+.contact__headline span { background:linear-gradient(103deg,#61fbff,#86b8ff 48%,#e3a1ff); background-clip:text; color:transparent; }
+[data-theme="light"] .contact__headline span { background-image:linear-gradient(105deg,#00647d,#5139b6,#8720a2); }
+#contact .section__lede { margin:.8rem 0 1.7rem; max-width:40ch; line-height:1.65; }
+.contact__links { display:grid; grid-template-columns:1fr 1fr; gap:.8rem; margin-top:1rem; }
+.contact-link { min-width:0; padding:1rem; font-size:.88rem; text-align:left; }
+.contact-link:nth-child(-n+2) { grid-column:1/-1; }
+.contact-link span { overflow-wrap:anywhere; }
+.contact-link:is(a)::after { content:'↗'; margin-left:auto; color:var(--ion); }
+.contact-link:hover { box-shadow:0 0 23px #33daff33; }
+#contact-form { border:1px solid #92baff87; border-radius:22px; box-shadow:0 32px 72px -22px #030b3080,0 0 40px #7138ff30; }
+#contact-form .window__titlebar { padding:1.2rem 1.5rem; background:linear-gradient(105deg,#1aa8ea2b,#9d57ff33); }
+#contact-form .window__title { font:600 1rem var(--font-body); color:var(--text-hi); }
+#contact-form .window__body { padding:clamp(1rem,2vw,1.65rem); }
+#contact-form .field { font:500 .86rem var(--font-body); gap:.5rem; }
+#contact-form :is(input,textarea) { border-color:var(--glass-border); font-size:1rem; }
+#contact-form :is(input,textarea)::placeholder { color:var(--text-faint); opacity:.84; }
+#contact-form :is(input,textarea):focus { border-color:var(--ion); box-shadow:0 0 0 3px var(--ion-dim); }
+#contact-form :is(input,textarea):user-invalid { border-color:#ff83aa; }
+#contact-submit { font:600 1rem var(--font-body); background:linear-gradient(110deg,#066d99,#3254c2,#7836c4,#175faf); background-size:190% 100%; min-height:50px; }
+#contact-submit svg { transition:transform .35s ease; }
+#contact-submit:hover svg { transform:translate(4px,-4px); }
+#contact-status:empty { display:none; }
+footer { background:var(--glass-bg-strong); margin-top:1rem; }
+@media (max-width:760px) {
+  .aurora svg { width:155%; left:-25%; }
+  .contact-link { padding:.84rem .65rem; gap:.5rem; font-size:.8rem; }
+  #contact .contact__grid { grid-template-columns:minmax(0,1fr); }
+  .contact__headline { font-size:clamp(2rem,9vw,3.6rem); }
+  .dashboard-panel { padding-bottom:14px; }
+  .dashboard-panel__items--grid a::after { right:0; width:42%; }
+  .footer__links { flex-wrap:wrap; gap:1rem; }
+}
+@media (prefers-reduced-motion:no-preference) {
+  .aurora__sky { animation:sky-drift 15s ease-in-out infinite alternate; }
+  .aurora__ribbons { animation:wave-drift 10s ease-in-out infinite alternate; }
+  .aurora__stars { animation:star-drift 14s ease-in-out infinite alternate; }
+  .aurora__pulse { animation:signal 11s linear infinite; }
+  #contact-submit { animation:ink-flow 5s ease-in-out infinite alternate; }
+  .pause-aurora .aurora *, .pause-aurora #contact-submit { animation-play-state:paused; }
+  .pause-aurora #hero::before { animation-play-state:paused; }
+  @keyframes sky-drift { from {transform:translate(-3%,2%)} to {transform:translate(4%,-4%)} }
+  @keyframes wave-drift { from {transform:translate(-20px,-24px)} to {transform:translate(36px,42px)} }
+  @keyframes star-drift { from {opacity:.55;transform:translateY(18px)} to {opacity:1;transform:translateY(-30px)} }
+  @keyframes signal { to {stroke-dashoffset:-1000} }
+  @keyframes ink-flow { to {background-position:100% 50%} }
+}
