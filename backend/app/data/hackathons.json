@@ -1,1 +1,77 @@
-[]
+[
+  {
+    "id": 1,
+    "title": "E-Cell IIT Roorkee — E-Summit ’26",
+    "type": "workshop",
+    "description": "Reached the national finals of BIZ QUIZ and attended four workshops featuring Blue Dart, CRED, HiLabs and Microsoft Azure.",
+    "organizer": "E-Cell, IIT Roorkee",
+    "date": null,
+    "location": null,
+    "icon": "trophy",
+    "certificate_url": "https://vansh-yadav-286.github.io/Portfolio/Workshop%20%26%20Hackathon/E-Cell%20IIT%20Roorkee/BIZ%20QUIZ.pdf",
+    "subitems": [
+      {
+        "title": "BIZ QUIZ — National Finalist",
+        "certificate_url": "https://vansh-yadav-286.github.io/Portfolio/Workshop%20%26%20Hackathon/E-Cell%20IIT%20Roorkee/BIZ%20QUIZ.pdf"
+      },
+      {
+        "title": "Blue Dart Workshop",
+        "certificate_url": "https://vansh-yadav-286.github.io/Portfolio/Workshop%20%26%20Hackathon/E-Cell%20IIT%20Roorkee/BLUE%20DART%20WORKSHOP.pdf"
+      },
+      {
+        "title": "Finance Workshop by a CRED Product Specialist",
+        "certificate_url": "https://vansh-yadav-286.github.io/Portfolio/Workshop%20%26%20Hackathon/E-Cell%20IIT%20Roorkee/Finance_Workshop_Cred_Product_Specialist.pdf"
+      },
+      {
+        "title": "HiLabs Workshop",
+        "certificate_url": "https://vansh-yadav-286.github.io/Portfolio/Workshop%20%26%20Hackathon/E-Cell%20IIT%20Roorkee/HILABS%20WORKSHOP.pdf"
+      },
+      {
+        "title": "Tech Workshop by a Microsoft Azure Cloud Specialist",
+        "certificate_url": "https://vansh-yadav-286.github.io/Portfolio/Workshop%20%26%20Hackathon/E-Cell%20IIT%20Roorkee/Tech%20Workshop%20by%20Microsoft%20Azure%20Cloud%20Specialist.pdf"
+      }
+    ],
+    "is_visible": true,
+    "image_url": null,
+    "event_url": null,
+    "display_order": 1,
+    "created_at": "2026-12-29T06:14:50.916Z",
+    "updated_at": "2026-12-29T06:14:50.916Z"
+  },
+  {
+    "id": 2,
+    "title": "byteXL Workshop — Generative AI and LLM Technologies",
+    "type": "workshop",
+    "description": "Explored practical applications of generative AI and large language models, including Anthropic AI, through demonstrations and interactive discussions.",
+    "organizer": "byteXL",
+    "date": "2026-04-03",
+    "location": "Lovely Professional University (LPU)",
+    "icon": "book",
+    "certificate_url": "https://vansh-yadav-286.github.io/Portfolio/Workshop%20%26%20Hackathon/byteXl%20workshop.pdf",
+    "subitems": null,
+    "is_visible": true,
+    "image_url": null,
+    "event_url": null,
+    "display_order": 2,
+    "created_at": "2026-12-29T06:14:50.916Z",
+    "updated_at": "2026-12-29T06:14:50.916Z"
+  },
+  {
+    "id": 3,
+    "title": "ET-AI Hackathon 2026 — Semi-Finalist",
+    "type": "hackathon",
+    "description": "Advanced to the semi-finals of the ET-AI Hackathon 2026, organised by The Economic Times.",
+    "organizer": "The Economic Times",
+    "date": "2026-05-07",
+    "location": null,
+    "icon": "code",
+    "certificate_url": "https://vansh-yadav-286.github.io/Portfolio/Workshop%20%26%20Hackathon/ET-AI_Hackathon_2026_Certificate_Vansh_Yadav.pdf",
+    "subitems": null,
+    "is_visible": true,
+    "image_url": null,
+    "event_url": null,
+    "display_order": 3,
+    "created_at": "2026-12-29T06:14:50.916Z",
+    "updated_at": "2026-12-29T06:14:50.916Z"
+  }
+]
