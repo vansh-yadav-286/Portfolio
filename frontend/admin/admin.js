@@ -35,7 +35,7 @@ async function apiFetch(path, { method = 'GET', body } = {}) {
 
   if (res.status === 401) {
     csrfToken = null;
-    showLogin('Your session expired. Please log in again.');
+    if (path !== '/api/auth/me') showLogin('Your session expired. Please log in again.');
     throw new Error('Unauthorized');
   }
   if (!res.ok || (json && json.success === false)) {
@@ -61,13 +61,8 @@ async function initAuth() {
   const errorEl = $('#admin-login-error');
   const statusEl = $('#admin-login-status');
 
-  // Email/password admin login has no backend any more (Google/GitHub OAuth
-  // only, no database) - the form stays in the UI for visual continuity, but
-  // submitting it just points at the OAuth buttons instead of calling a
-  // login endpoint that no longer exists.
-  $('#admin-login-form').addEventListener('submit', (e) => {
-    e.preventDefault();
-    errorEl.textContent = 'Email/password login isn’t available any more - please continue with Google or GitHub below.';
+  window.addEventListener('pageshow', () => {
+    document.querySelectorAll('[data-oauth-provider]').forEach(button => { button.disabled = false; });
   });
 
   $$('[data-oauth-provider]', $('#admin-login-view')).forEach((btn) => {
@@ -140,7 +135,37 @@ function initNav() {
   });
 }
 
+// Export only portfolio content. Authentication data stays out of snapshots.
+function setupExport(view) {
+  const tools = $('#snapshot-tools');
+  if (!tools) return;
+  const key = view === 'experience' ? 'experiences' : view;
+  tools.hidden = !['experiences','projects','certificates','hackathons'].includes(key);
+  const button = $('#snapshot-copy');
+  const link = $('#snapshot-link');
+  const status = $('#snapshot-status');
+  link.hidden = true;
+  status.textContent = '';
+  button.onclick = async () => {
+    button.disabled = true;
+    link.hidden = true;
+    try {
+      const rows = await apiFetch('/api/' + (key === 'hackathons' ? 'hackathons/manage' : key));
+      if (!Array.isArray(rows)) throw new Error('No data received.');
+      if (tools.hidden || !document.querySelector('[data-view-panel="' + view + '"]:not([hidden])')) return;
+      if (rows.some(row => row.is_visible === false)) throw new Error('This section contains hidden records. Review them before exporting to a public repository.');
+      if (!rows.length && !confirm('This section is empty. Copy an empty list?')) return;
+      await navigator.clipboard.writeText(JSON.stringify(rows, null, 2) + '\n');
+      link.href = 'https://github.com/vansh-yadav-286/Portfolio/edit/main/backend/app/data/' + key + '.json';
+      link.hidden = false;
+      status.textContent = rows.length + ' records copied. Replace the contents of ' + key + '.json, review the public changes and commit with [skip render] in the message. Repeat for each changed section.';
+    } catch (err) { status.textContent = err.message; }
+    finally { button.disabled = false; }
+  };
+}
+
 function loadView(view) {
+  setupExport(view);
   $$('[data-view-panel]').forEach((panel) => { panel.hidden = panel.dataset.viewPanel !== view; });
   const loaders = { overview: loadOverview, projects: loadProjects, certificates: loadCertificates, hackathons: loadHackathons, experience: loadExperiences };
   (loaders[view] || (() => {}))().catch((err) => showToast(err.message));
