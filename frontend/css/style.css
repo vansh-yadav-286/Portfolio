@@ -923,3 +923,4 @@ main > section:not(#hero) { padding-block:clamp(3.8rem,7vw,6rem); }
 @media (max-width:900px) { .dashboard-preview { grid-template-columns:1fr 1fr; } .dashboard-panel:last-child { grid-column:1/-1; } }
 @media (max-width:600px) { .dashboard-preview { grid-template-columns:1fr; } .dashboard-panel:last-child { grid-column:auto; } #hero { min-height:350px; padding-block:calc(var(--nav-h) + 2rem) 2rem; } }
 @media (prefers-reduced-motion:reduce) { .dashboard-preview__item { transition:none; } }
+main > section.dashboard-preview:not(#hero) { padding-block:1rem 2rem; }
