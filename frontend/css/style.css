@@ -1182,3 +1182,7 @@ footer { background:var(--glass-bg-strong); margin-top:1rem; }
 [data-theme="light"] :is(.contact-link,.project-card,.cert-card,.hackathon-card):hover { border-color:#5489d5; }
 [data-theme="light"] :is(.skip-link,#ai-widget-toggle) { color:white; }
 [data-theme="light"] footer { background:#f7faffda; }
+
+.whatsapp-note { color:var(--text-lo); font-size:.84rem; line-height:1.5; }
+#contact-status a { color:var(--ion); text-decoration:underline; text-underline-offset:3px; }
+#contact-status { overflow-wrap:anywhere; }

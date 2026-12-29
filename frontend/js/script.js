@@ -910,7 +910,7 @@ async function initCertificates() {
   toggleBtn.addEventListener('click', () => setExpanded(!expanded));
 }
 
-// ---- contact form: submits straight to the FastAPI backend ----
+// ---- contact form: prepare a WhatsApp draft for the visitor ----
 
 function validateResponse(r) {
   if (!r.name || !r.email || !r.message) return 'Please fill in your name, email and message.';
@@ -925,62 +925,38 @@ function setStatus(el, text, kind) {
   el.classList.toggle('is-success', kind === 'success');
 }
 
-// POST /api/contact. Throws on network error, non-2xx or a { success:false } envelope.
-async function submitContactMessage(data) {
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
-  try {
-    const res = await fetch(`${API_BASE_URL}/api/contact`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(data),
-      signal: controller.signal
-    });
-    const json = await res.json();
-    if (!res.ok || !json.success) throw new Error(json.message || 'HTTP ' + res.status);
-    return json;
-  } finally {
-    clearTimeout(timer);
-  }
+function whatsappDraft({ name, email, message }) {
+  const text = ['Hi Vansh, I found you through your portfolio.', '',
+    'Name: ' + name, 'Email: ' + email, '', message].join('\n');
+  return 'https://wa.me/919456712198?text=' + encodeURIComponent(text);
 }
 
 function initContact() {
   const form = $('#contact-form');
   if (form) {
     const statusEl = $('#contact-status');
-    const submitBtn = $('#contact-submit');
-    const submitLabel = $('span', submitBtn);
-
-    form.addEventListener('submit', async (e) => {
-      e.preventDefault();
-
-      const data = new FormData(form);
-      const response = {
-        name: String(data.get('name') || '').trim(),
-        email: String(data.get('email') || '').trim(),
-        message: String(data.get('message') || '').trim()
+    form.addEventListener('input', () => setStatus(statusEl, '', ''));
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const fields = new FormData(form);
+      const draft = {
+        name: String(fields.get('name') || '').trim(),
+        email: String(fields.get('email') || '').trim(),
+        message: String(fields.get('message') || '').trim()
       };
-
-      const problem = validateResponse(response);
-      if (problem) { setStatus(statusEl, problem, 'error'); return; }
-
-      // loading state (the page stays responsive, the request is async)
-      submitBtn.disabled = true;
-      submitLabel.textContent = 'Sending…';
-      setStatus(statusEl, 'Sending your message…', '');
-
-      try {
-        await submitContactMessage(response);
-        setStatus(statusEl, 'Message sent successfully.', 'success');
-        showToast('Message sent successfully.');
-        form.reset();
-      } catch (err) {
-        console.error('[contact] submit failed:', err);
-        setStatus(statusEl, 'Something went wrong. Please try again.', 'error');
-      } finally {
-        submitBtn.disabled = false;
-        submitLabel.textContent = 'Send message';
+      const error = validateResponse(draft);
+      if (error) {
+        setStatus(statusEl, error, 'error');
+        return;
       }
+      const link = document.createElement('a');
+      link.href = whatsappDraft(draft);
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      link.textContent = 'Open WhatsApp again';
+      setStatus(statusEl, 'Tap Send in WhatsApp to finish. ', '');
+      statusEl.append(link);
+      link.click();
     });
   }
 
