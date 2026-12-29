@@ -31,7 +31,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Sora:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
 
-<link rel="stylesheet" href="css/style.css?v=20261229" />
+<link rel="stylesheet" href="css/style.css?v=20261229-dashboard" />
 
 <!-- Structured data -->
 <script type="application/ld+json">
@@ -108,6 +108,7 @@
   <span>Vansh Yadav</span>
 </a>
 
+    <nav class="dashboard-nav" aria-label="Main navigation"><a href="#hero">Home</a><a href="#projects">Projects</a><a href="#certifications">Certificates</a><a href="#experience">Experience</a><a href="#contact">Contact</a></nav>
     <div class="nav__status" aria-hidden="true">
       <span class="nav__status-dot"></span>
       <span id="nav-clock" class="nav__clock">00:00:00</span>
@@ -183,6 +184,13 @@
       <span></span>
     </button>
 </section>
+
+<div class="dashboard-metrics" aria-label="Portfolio overview">
+<a class="dashboard-metric" href="#projects"><span class="dashboard-metric__icon" aria-hidden="true">◇</span><span><strong id="metric-projects">—</strong><span>Projects</span></span></a>
+<a class="dashboard-metric" href="#certifications"><span class="dashboard-metric__icon" aria-hidden="true">✧</span><span><strong id="metric-certificates">—</strong><span>Certificates</span></span></a>
+<a class="dashboard-metric" href="#hackathons"><span class="dashboard-metric__icon" aria-hidden="true">⬡</span><span><strong id="metric-hackathons">—</strong><span>Workshops &amp; Hackathons</span></span></a>
+<a class="dashboard-metric" href="#experience"><span class="dashboard-metric__icon" aria-hidden="true">▣</span><span><strong id="metric-experience">—</strong><span>Experience</span></span></a>
+</div>
 
   <!-- About -->
 
@@ -609,5 +617,13 @@
 
 <script src="js/config.js"></script>
 <script src="js/script.js?v=20261229" defer></script>
+<script>
+window.addEventListener('DOMContentLoaded', () => {
+  if (typeof portfolioRecords !== 'function') return;
+  [['projects','projects'],['certificates','certificates'],['hackathons','hackathons'],['experiences','experience']].forEach(async ([section,id]) => {
+    try { const rows = await portfolioRecords(section); const el = document.getElementById('metric-' + id); if (el && Array.isArray(rows)) el.textContent = String(section === 'hackathons' ? rows.filter(row => row.is_visible !== false).length : rows.length); } catch (_) { /* leave unavailable totals as a dash */ }
+  });
+});
+</script>
 </body>
 </html>
