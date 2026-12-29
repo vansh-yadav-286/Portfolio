@@ -7,6 +7,7 @@
 <meta name="robots" content="noindex, nofollow" />
 <link rel="icon" type="image/jpeg" href="../assets/logos/Profile Logo.jpg" />
 <link rel="stylesheet" href="admin.css" />
+  <style>#admin-login-status[hidden], #snapshot-tools[hidden], #snapshot-link[hidden] { display: none !important; }</style>
 </head>
 <body>
 
@@ -14,17 +15,9 @@
 <section id="admin-login-view" class="admin-auth">
   <form id="admin-login-form" class="admin-auth__card" novalidate>
     <h1>Admin Login</h1>
-    <label class="admin-field">
-      <span>Email</span>
-      <input type="email" name="email" autocomplete="username" required />
-    </label>
-    <label class="admin-field">
-      <span>Password</span>
-      <input type="password" name="password" autocomplete="current-password" required />
-    </label>
+    <p>Use an authorised Google or GitHub account to continue.</p>
     <p id="admin-login-error" class="admin-error" role="alert"></p>
     <div class="admin-auth__submit-row">
-      <button type="submit" id="admin-login-submit" class="admin-btn admin-btn--primary">Login</button>
       <span id="admin-login-status" class="admin-login-status" hidden>
         <span class="admin-spinner" aria-hidden="true"></span>
         Logging in...
@@ -53,8 +46,13 @@
 
   <main class="admin-main">
     <p class="admin-error" style="background:rgba(255,180,0,0.12);border-color:rgba(255,180,0,0.4);color:#c98a00;padding:10px 14px;border-radius:8px;margin-bottom:16px;">
-      Edits here are not durable: Render's filesystem resets on every redeploy, so anything created/edited/deleted below is lost the next time this backend redeploys unless the updated JSON file in <code>backend/app/data/</code> is also committed to the repo.
+      Save changes in GitHub before a restart or redeploy. Render only keeps dashboard edits temporarily. Open each changed section and copy its saved records.
     </p>
+    <div id="snapshot-tools" hidden style="margin:0 0 1.5rem">
+      <button type="button" class="admin-btn admin-btn--ghost" id="snapshot-copy">Copy section JSON</button>
+      <a id="snapshot-link" hidden target="_blank" rel="noopener noreferrer" style="color:inherit">Edit file on GitHub ↗</a>
+      <p role="status" id="snapshot-status"></p>
+    </div>
 
     <!-- Overview -->
     <section data-view-panel="overview" class="admin-view">
@@ -129,6 +127,6 @@
 <div id="admin-toast-container" class="admin-toast-container"></div>
 
 <script src="../js/config.js"></script>
-<script src="admin.js" defer></script>
+<script src="admin.js?v=20261229" defer></script>
 </body>
 </html>
