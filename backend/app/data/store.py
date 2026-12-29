@@ -1,76 +1,67 @@
+"""Server-only Supabase access. Repository snapshots are read-only backups."""
 import json
 import os
-import tempfile
 from pathlib import Path
+
+import httpx
+from fastapi.encoders import jsonable_encoder
 
 from app.utils.helpers import api_error
 
-DATA_DIR = Path(__file__).resolve().parent
+TABLES = {"projects", "certificates", "experiences", "hackathons"}
+API = "https://uxmixxkuaeicejjowzen.supabase.co/rest/v1"
+KEY = os.getenv("SUPABASE_SECRET_KEY", "").strip()
 
 
-def _path(name: str) -> Path:
-    return DATA_DIR / f"{name}.json"
+def _request(name, method, item_id=None, payload=None):
+    if name not in TABLES:
+        raise ValueError("Invalid portfolio section")
+    if not KEY:
+        if method != "GET":
+            raise api_error("Database setup incomplete. Changes were not saved.", status_code=503)
+        rows = json.loads(Path(__file__).with_name(name + ".json").read_text(encoding="utf-8"))
+        return [row for row in rows if item_id is None or row["id"] == item_id]
+
+    if method in {"PATCH", "DELETE"} and item_id is None:
+        raise ValueError("A record ID is required")
+    params = {"id": f"eq.{int(item_id)}"} if item_id is not None else {}
+    headers = {"apikey": KEY, "Prefer": "return=representation"}
+    body = jsonable_encoder(payload, exclude={"id"}) if payload is not None else None
+    try:
+        response = httpx.request(method, f"{API}/{name}", params=params, headers=headers,
+                                 json=body, timeout=7.0, follow_redirects=False)
+        if response.status_code in (400, 409, 422):
+            raise api_error("Check the required fields and record values.", status_code=422)
+        response.raise_for_status()
+        rows = response.json()
+        if not isinstance(rows, list):
+            raise ValueError("Invalid database response")
+        return rows
+    except (httpx.HTTPError, ValueError):
+        raise api_error("Database unavailable. Refresh to check the latest records.", status_code=503) from None
 
 
 def read_all(name: str) -> list[dict]:
-    path = _path(name)
-    if not path.exists():
-        return []
-    with path.open("r", encoding="utf-8") as f:
-        return json.load(f)
+    return _request(name, "GET")
 
 
-def _write_all(name: str, items: list[dict]) -> None:
-    """Atomic write (temp file + rename) so a crash mid-write can't leave a
-    half-written, corrupt JSON file. NOTE: this is not durable on Render - the
-    filesystem resets on every redeploy (and isn't guaranteed to survive a
-    plain restart either, depending on plan). Treat anything written here as
-    gone the next time the service redeploys; it is not a real database.
-    """
-    path = _path(name)
-    fd, tmp_path = tempfile.mkstemp(dir=DATA_DIR, prefix=f".{name}.", suffix=".tmp")
-    try:
-        with os.fdopen(fd, "w", encoding="utf-8") as f:
-            json.dump(items, f, indent=2, default=str)
-        os.replace(tmp_path, path)
-    except BaseException:
-        if os.path.exists(tmp_path):
-            os.remove(tmp_path)
-        raise
+def _one(rows, message):
+    if not rows:
+        raise api_error(message, status_code=404)
+    return rows[0]
 
 
 def get_one(name: str, item_id: int, not_found_message: str) -> dict:
-    for item in read_all(name):
-        if item["id"] == item_id:
-            return item
-    raise api_error(not_found_message, status_code=404)
-
-
-def _next_id(items: list[dict]) -> int:
-    return (max((item["id"] for item in items), default=0)) + 1
+    return _one(_request(name, "GET", item_id), not_found_message)
 
 
 def create(name: str, data: dict) -> dict:
-    items = read_all(name)
-    new_item = {"id": _next_id(items), **data}
-    items.append(new_item)
-    _write_all(name, items)
-    return new_item
+    return _one(_request(name, "POST", payload=data), "Record not returned")
 
 
 def update(name: str, item_id: int, changes: dict, not_found_message: str) -> dict:
-    items = read_all(name)
-    for i, item in enumerate(items):
-        if item["id"] == item_id:
-            items[i] = {**item, **changes}
-            _write_all(name, items)
-            return items[i]
-    raise api_error(not_found_message, status_code=404)
+    return _one(_request(name, "PATCH", item_id, changes), not_found_message)
 
 
 def delete(name: str, item_id: int, not_found_message: str) -> None:
-    items = read_all(name)
-    remaining = [item for item in items if item["id"] != item_id]
-    if len(remaining) == len(items):
-        raise api_error(not_found_message, status_code=404)
-    _write_all(name, remaining)
+    _one(_request(name, "DELETE", item_id), not_found_message)
