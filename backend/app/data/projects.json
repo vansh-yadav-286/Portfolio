@@ -1,1 +1,58 @@
-[]
+[
+  {
+    "id": 1,
+    "title": "Innovative AI — RepoSense",
+    "description": "Analyse GitHub repositories, ask questions about code and generate a personalised learning roadmap.",
+    "technologies": "Python,AI",
+    "category": "Developer tools",
+    "github_url": "https://github.com/vansh-yadav-286/innovative-ai",
+    "featured": true,
+    "image_url": null,
+    "live_url": null,
+    "display_order": 1,
+    "created_at": "2026-12-29T06:14:50.916Z",
+    "updated_at": "2026-12-29T06:14:50.916Z"
+  },
+  {
+    "id": 2,
+    "title": "AI Concierge for ET",
+    "description": "Personalise recommendations for Economic Times services using user profiles and financial interests.",
+    "technologies": "JavaScript,AI",
+    "category": "AI assistant",
+    "github_url": "https://github.com/vansh-yadav-286/AI-Concierge-for-ET",
+    "featured": true,
+    "image_url": null,
+    "live_url": null,
+    "display_order": 2,
+    "created_at": "2026-12-29T06:14:50.916Z",
+    "updated_at": "2026-12-29T06:14:50.916Z"
+  },
+  {
+    "id": 3,
+    "title": "SplitterEase",
+    "description": "Split shared expenses equally or by exact amounts. A greedy algorithm simplifies outstanding balances into payments.",
+    "technologies": "Python",
+    "category": "Command line",
+    "github_url": "https://github.com/vansh-yadav-286/SplitterEase",
+    "featured": true,
+    "image_url": null,
+    "live_url": null,
+    "display_order": 3,
+    "created_at": "2026-12-29T06:14:50.916Z",
+    "updated_at": "2026-12-29T06:14:50.916Z"
+  },
+  {
+    "id": 4,
+    "title": "Railway Reservation Management System",
+    "description": "Browse trains, book or cancel tickets and check booking status through a menu-driven C application.",
+    "technologies": "C",
+    "category": "Reservation system",
+    "github_url": "https://github.com/vansh-yadav-286/Railway-Reservation-Management-System",
+    "featured": true,
+    "image_url": null,
+    "live_url": null,
+    "display_order": 4,
+    "created_at": "2026-12-29T06:14:50.916Z",
+    "updated_at": "2026-12-29T06:14:50.916Z"
+  }
+]
