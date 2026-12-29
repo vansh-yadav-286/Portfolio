@@ -251,6 +251,7 @@ function initScrollChrome() {
     progress.style.width = pct + '%';
     progress.setAttribute('aria-valuenow', String(Math.round(pct)));
     navbar.classList.toggle('is-scrolled', scrollTop > 12);
+    backToTop.hidden = scrollTop <= 600;
     backToTop.classList.toggle('is-visible', scrollTop > 600);
   }
   window.addEventListener('scroll', onScroll, { passive: true });
@@ -326,7 +327,8 @@ function initListMenu() {
   // can't do it, same guard used elsewhere in this file (initScrollReveal).
   if ('IntersectionObserver' in window) {
     const sectionLinks = links
-      .map((link) => ({ link, section: $(link.getAttribute('href')) }))
+      .filter(link => link.hash && link.getAttribute('href').startsWith('#'))
+      .map(link => ({ link, section: document.getElementById(link.hash.slice(1)) }))
       .filter((x) => x.section);
     if (sectionLinks.length) {
       const io = new IntersectionObserver((entries) => {
@@ -759,6 +761,52 @@ function metaLine(item) {
 }
 
 // GET /api/hackathons (visible items only, already ordered by the backend).
+// Use committed public records when the API is unavailable. A successful empty list is intentional.
+async function portfolioRecords(name) {
+  try {
+    const response = await fetch(API_BASE_URL + '/api/' + name, { signal: AbortSignal.timeout(8000) });
+    if (!response.ok) throw new Error('HTTP ' + response.status);
+    const body = await response.json();
+    if (!body.success || !Array.isArray(body.data)) throw new Error('Invalid response');
+    return body.data;
+  } catch (error) {
+    console.warn('Loading published snapshot for ' + name, error);
+    const res = await fetch('https://raw.githubusercontent.com/vansh-yadav-286/Portfolio/main/backend/app/data/' + name + '.json');
+    if (!res.ok) throw new Error('Snapshot unavailable');
+    const rows = await res.json();
+    return rows.filter(row => row.is_visible !== false).sort((a,b) => a.display_order - b.display_order);
+  }
+}
+
+async function initExperiences() {
+  const rail = document.querySelector('#experience .timeline__rail');
+  if (!rail) return;
+  try {
+    const entries = await portfolioRecords('experiences');
+    const date = value => value ? new Date(value + 'T00:00:00Z').toLocaleDateString('en-GB', {day:'2-digit',month:'short',year:'numeric',timeZone:'UTC'}) : '';
+    const nodes = entries.map(item => {
+      const li = document.createElement('li');
+      li.className = 'timeline__item';
+      const add = (tag, cls, text) => {
+        const node = document.createElement(tag);
+        node.className = cls;
+        node.textContent = text;
+        li.append(node);
+        return node;
+      };
+      add('span','timeline__tag','[' + item.experience_type.toUpperCase() + '] ');
+      add('span','timeline__when',[date(item.start_date), item.is_current ? 'Present' : date(item.end_date)].filter(Boolean).join(' — '));
+      add('h3','',item.title + ' — ' + item.organization);
+      add('p','',item.description);
+      const link = safeHttpUrl(item.link_url);
+      if (link) add('a','','View details').href = link;
+      return li;
+    });
+    rail.replaceChildren(...nodes);
+    if (!nodes.length) rail.textContent = 'No experience entries yet.';
+  } catch (error) { console.warn('Using the static experience section', error); }
+}
+
 async function initHackathons() {
   const grid = $('#hackathon-grid');
   const statusEl = $('#hackathon-status');
@@ -767,10 +815,7 @@ async function initHackathons() {
   setSectionStatus(statusEl, 'Loading workshops and hackathons…');
   let items = [];
   try {
-    const res = await fetch(`${API_BASE_URL}/api/hackathons`, { signal: AbortSignal.timeout(8000) });
-    const json = await res.json();
-    if (!res.ok || !json.success) throw new Error(json.message || 'Failed to load workshops and hackathons');
-    items = json.data;
+    items = await portfolioRecords('hackathons');
   } catch (err) {
     console.error('[hackathons] failed to load:', err);
     setSectionStatus(statusEl, 'Workshops and hackathons could not be loaded right now. Please refresh in a moment.');
@@ -794,10 +839,7 @@ async function initCertificates() {
 
   setSectionStatus(statusEl, 'Loading certificates…');
   try {
-    const res = await fetch(`${API_BASE_URL}/api/certificates`, { signal: AbortSignal.timeout(8000) });
-    const json = await res.json();
-    if (!res.ok || !json.success) throw new Error(json.message || 'Failed to load certificates');
-    certificates = json.data;
+    certificates = await portfolioRecords('certificates');
   } catch (err) {
     console.error('[certificates] failed to load:', err);
     setSectionStatus(statusEl, 'Certificates could not be loaded right now. Please refresh in a moment.');
@@ -857,11 +899,11 @@ async function initCertificates() {
       extraCards.forEach((card) => { card.hidden = false; });
       // force reflow so the fade-in transition actually plays
       void grid.offsetWidth;
-      requestAnimationFrame(() => grid.classList.add('is-expanded'));
+      requestAnimationFrame(() => { if (expanded) grid.classList.add('is-expanded'); });
     } else {
       grid.classList.remove('is-expanded');
       const duration = prefersReducedMotion ? 0 : 500 + extraCards.length * 70 + 60;
-      setTimeout(() => { extraCards.forEach((card) => { card.hidden = true; }); }, duration);
+      setTimeout(() => { if (expanded) return; extraCards.forEach((card) => { card.hidden = true; }); }, duration);
     }
   }
 
@@ -1239,10 +1281,7 @@ async function initProjects() {
   setSectionStatus(statusEl, 'Loading projects…');
   let projects = [];
   try {
-    const res = await fetch(`${API_BASE_URL}/api/projects`, { signal: AbortSignal.timeout(8000) });
-    const json = await res.json();
-    if (!res.ok || !json.success) throw new Error(json.message || 'Failed to load projects');
-    projects = json.data;
+    projects = await portfolioRecords('projects');
   } catch (err) {
     console.error('[projects] failed to load:', err);
     setSectionStatus(statusEl, 'Projects could not be loaded right now. Please refresh in a moment.');
@@ -1416,7 +1455,7 @@ document.addEventListener('DOMContentLoaded', () => {
     initCursor, initScrollChrome, initClock, initNav, initListMenu, initScrollReveal,
     initOrbitPause, initTilt, initMagnetic, initParallax, initRipple,
     initNeuralCanvas, initBootRain, initRoleTypewriter,
-    initHackathons,
+    initExperiences, initHackathons,
     initGithubStats, initCertificates, initProjects, initContact, initCommandPalette, initAIWidget,
     initTheme, initMusicToggle, initDevMode
   ];
