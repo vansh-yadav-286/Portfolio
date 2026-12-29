@@ -158,7 +158,7 @@ function setupExport(view) {
       await navigator.clipboard.writeText(JSON.stringify(rows, null, 2) + '\n');
       link.href = 'https://github.com/vansh-yadav-286/Portfolio/edit/main/backend/app/data/' + key + '.json';
       link.hidden = false;
-      status.textContent = rows.length + ' records copied. Replace the contents of ' + key + '.json, review the public changes and commit with [skip render] in the message. Repeat for each changed section.';
+      status.textContent = rows.length + ' records copied. For a public backup, review the JSON before replacing the matching GitHub file. Include [skip render] in the commit message.';
     } catch (err) { status.textContent = err.message; }
     finally { button.disabled = false; }
   };
